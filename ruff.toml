@@ -1,0 +1,28 @@
+line-length = 120
+target-version = "py310"
+
+[lint]
+# E/W/F: pycodestyle + pyflakes · B: bugbear · I: isort · UP: pyupgrade · SIM: simplify
+# C90: complexity · ANN: type annotations · D: docstrings · N: naming · RET/PIE: small correctness checks
+select = ["E", "F", "W", "B", "I", "UP", "SIM", "C90", "ANN", "D", "N", "RET", "PIE"]
+ignore = [
+  "E501",   # long prompt/message strings; line length is enforced by `ruff format`
+  "E731",
+  "SIM108",
+  "ANN401", # Any is allowed for JSON-shaped values
+  "D105", "D107",
+  "D203", "D213",  # use D211/D212 style
+  "N801",   # Vercel requires the class name `handler`
+  "N802",   # BaseHTTPRequestHandler requires do_GET / do_POST
+  "RET505",
+]
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.pydocstyle]
+convention = "pep257"
+
+[lint.per-file-ignores]
+"api/*.py" = ["E402"]
+"tests/*.py" = ["ANN", "D"]

@@ -1,0 +1,24 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dev tools
+        run: pip install ruff mypy coverage
+      - name: Lint and format check (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Type check (mypy)
+        run: mypy
+      - name: Unit tests with coverage (offline, no API keys needed; fails under 90%)
+        run: |
+          coverage run -m unittest discover -s tests -t . -v
+          coverage report

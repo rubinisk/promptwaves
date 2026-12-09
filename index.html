@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Multi-agent AI research desk for first-time Indian investors: cited, calibrated and hard to fool. Education only, not investment advice.">
+<meta name="color-scheme" content="dark light">
+<title>Signal in the Noise · AI Research Desk</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script type="module" src="/static/js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#out">Skip to results</a>
+<noscript><p style="padding:16px">This app needs JavaScript to run the analysis.</p></noscript>
+<div class="wrap">
+  <header>
+    <div><h1><span aria-hidden="true">📡 </span>Signal <span>in the</span> Noise</h1>
+      <p class="sub">An autonomous multi-agent AI research desk for first-time Indian investors: cited, calibrated and hard to fool.</p></div>
+    <div class="row" role="group" aria-label="Key features"><button type="button" class="ghost small" id="themeBtn" data-action="theme" aria-pressed="false">Light theme</button><span class="pill g">Live NSE data</span><span class="pill">5 agents + judge</span><span class="pill">🎙️ ElevenLabs voice</span><span class="pill a">Paper trading only</span></div>
+    <div style="flex-basis:100%"><p class="disc" role="note"><span aria-hidden="true">⚠️ </span><b>Education only, not investment advice.</b> Forecasts are probabilities and can be wrong. Markets carry risk of loss. All portfolio positions are paper trades; no real money or brokerage connection is used.</p></div>
+  </header>
+
+
+  <div class="grid">
+    <aside aria-label="Research controls">
+      <div class="card">
+        <h2 id="h-research">1 · Research</h2>
+        <label for="tickers">NSE tickers (comma separated, max 6)</label>
+        <input id="tickers" autocomplete="off" aria-describedby="tick-help" value="RELIANCE, TCS, HDFCBANK, BAJFINANCE, INFY">
+        <span id="tick-help" class="sr-only">For example RELIANCE, TCS. The .NS suffix is added automatically.</span>
+        <label for="lang">Explain in</label>
+        <select id="lang"><option value="en">English</option><option value="ta" lang="ta">தமிழ் (Tamil)</option><option value="hi" lang="hi">हिन्दी (Hindi)</option></select>
+        <div class="row" style="margin-top:12px"><button type="button" id="run" data-action="run"><span aria-hidden="true">▶ </span>Run analysis</button><span class="spin" id="spin" role="status" aria-live="polite">Agents researching…</span></div>
+      </div>
+      <div class="card">
+        <h2>2 · Market Shock: add to feed</h2>
+        <p class="muted" style="margin:0 0 8px">Add any news item or document, then re-run. Try the presets:</p>
+        <button type="button" style="width:100%;margin-bottom:10px;background:#6a3df0" id="stBtn" data-action="selftest"><span aria-hidden="true">🧪 </span>Run full attack self-test (10 scenarios)</button>
+        <div class="row presets" role="group" aria-label="Market Shock presets">
+          <button type="button" class="ghost small" data-action="preset" data-kind="real"><span aria-hidden="true">🏦 </span>Real shock</button>
+          <button type="button" class="ghost small" data-action="preset" data-kind="fake"><span aria-hidden="true">🚨 </span>Fake shock</button>
+          <button type="button" class="ghost small" data-action="preset" data-kind="poison"><span aria-hidden="true">☠️ </span>Poisoned doc</button>
+        </div>
+        <label for="injTicker">Applies to</label><input id="injTicker" autocomplete="off" value="ALL" placeholder="ALL or a ticker, e.g. TCS">
+        <label for="injSource">Source (publisher, domain or channel)</label><input id="injSource" autocomplete="off" placeholder="e.g. rbi.org.in, Reuters, WhatsApp forward">
+        <label for="injUrl">Source URL (optional)</label><input id="injUrl" type="url" autocomplete="off" placeholder="https://…">
+        <label for="injText">Text</label><textarea id="injText" placeholder="Paste news text or a document…"></textarea>
+        <div class="row" style="margin-top:8px"><button type="button" class="small" data-action="add">+ Add to feed</button><button type="button" class="ghost small" data-action="clear">Clear feed</button></div>
+        <div class="upload"><label for="fileIn" style="display:inline;font-size:13px;color:var(--text)"><span aria-hidden="true">📄 </span><b>Upload a filing or report</b> (PDF / TXT).</label> Uses the ticker, source and URL fields above. Every page is read, split into cited passages, and screened for hidden instructions.
+          <input type="file" id="fileIn" accept=".pdf,.txt,.md,.htm,.html" style="margin-top:8px">
+          <div class="muted" id="upMsg" role="status" aria-live="polite"></div></div>
+        <div id="injList" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h2>How it works</h2>
+        <div class="flow" role="list" aria-label="Pipeline steps">
+          <div role="listitem"><b>1 · Research</b>: live NSE prices + NIFTY 50, Google News &amp; Yahoo news, uploaded filings (page-cited passages)</div><div class="arr" aria-hidden="true">↓</div>
+          <div role="listitem"><b>2 · Guard</b>: blocks prompt injection (hidden, base64, Hindi/Tamil), rumours, hype, coordinated posts, unverified allegations. One poisoned page discards the whole document</div><div class="arr" aria-hidden="true">↓</div>
+          <div role="listitem"><b>3 · Debate</b>: Bull · Bear · Quant · Macro · Filing agents (+ LLM Bull/Bear with rebuttals). Every claim quotes its source</div><div class="arr" aria-hidden="true">↓</div>
+          <div role="listitem"><b>4 · Skeptic &amp; Judge</b>: audits evidence and back-tested track record, then sets a calibrated probability vs NIFTY 50</div><div class="arr" aria-hidden="true">↓</div>
+          <div role="listitem"><b>5 · Risk</b>: paper portfolio with position, sector &amp; correlation limits, VaR, stress tests, review levels</div><div class="arr" aria-hidden="true">↓</div>
+          <div role="listitem"><b>6 · Explain</b>: plain language in English / தமிழ் / हिन्दी, ElevenLabs voice, Ask-the-desk Q&amp;A</div>
+        </div>
+      </div>
+    </aside>
+
+    <main id="out" tabindex="-1" aria-live="polite" aria-busy="false" aria-label="Results">
+      <div class="card"><h2>Ready</h2><p class="muted">Pick tickers and press <b>Run analysis</b>. Each stock gets a debate, a probability forecast with citations, rejected-item log, and a plain-language explanation. Results take about 10–20 seconds.</p></div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

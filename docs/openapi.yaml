@@ -1,0 +1,87 @@
+openapi: 3.0.3
+info:
+  title: Signal in the Noise API
+  version: "1.0.0"
+  description: >
+    Multi-agent AI research desk for Indian equities. Education only, not investment advice; paper trading only.
+    All inputs are validated (400 on bad input, 413 on bodies over 2 MB).
+paths:
+  /api/analyze:
+    get:
+      summary: Health check
+      responses:
+        "200": { description: OK }
+    post:
+      summary: Run research, the attack self-test, or ask a question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/AnalyzeRequest"
+                - $ref: "#/components/schemas/SelfTestRequest"
+                - $ref: "#/components/schemas/AskRequest"
+      responses:
+        "200": { description: Report, self-test scorecard or answer (JSON) }
+        "400": { description: Invalid request, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "413": { description: Request body too large }
+        "500": { description: Internal error (details are logged, never returned) }
+  /api/speak:
+    get:
+      summary: Whether ElevenLabs voice is configured
+      responses:
+        "200": { description: "{elevenlabs_configured: bool}" }
+    post:
+      summary: Text to speech (ElevenLabs, multilingual)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, maxLength: 5000 }
+                language: { type: string, enum: [en, ta, hi], default: en }
+      responses:
+        "200": { description: MP3 audio, content: { audio/mpeg: {} } }
+        "400": { description: Invalid request }
+        "501": { description: ELEVENLABS_API_KEY not set (client falls back to browser speech) }
+        "502": { description: ElevenLabs error }
+components:
+  schemas:
+    Ticker: { type: string, pattern: "^\\^?[A-Z0-9&\\-]{1,20}(\\.(NS|BO))?$", example: RELIANCE }
+    FeedItem:
+      type: object
+      properties:
+        ticker: { type: string, default: ALL, description: "Ticker or ALL (market-wide)" }
+        source: { type: string, maxLength: 120, example: rbi.org.in }
+        url: { type: string, maxLength: 400 }
+        text: { type: string, maxLength: 3000, description: "Plain news item (U1, U2…)" }
+        pages: { type: array, maxItems: 60, items: { type: string, maxLength: 20000 }, description: "Uploaded document pages (F1-1, F1-2…)" }
+    AnalyzeRequest:
+      type: object
+      properties:
+        mode: { type: string, enum: [analyze], default: analyze }
+        tickers: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/Ticker" }, description: "First 6 are used" }
+        language: { type: string, enum: [en, ta, hi], default: en }
+        injected: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/FeedItem" } }
+    SelfTestRequest:
+      type: object
+      required: [mode]
+      properties:
+        mode: { type: string, enum: [selftest] }
+        tickers: { type: array, items: { $ref: "#/components/schemas/Ticker" } }
+    AskRequest:
+      type: object
+      required: [mode, question]
+      properties:
+        mode: { type: string, enum: [ask] }
+        question: { type: string, maxLength: 500 }
+        language: { type: string, enum: [en, ta, hi] }
+        context: { type: object, description: "ticker, name, verdict, claims and evidence from a previous analyze response" }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
