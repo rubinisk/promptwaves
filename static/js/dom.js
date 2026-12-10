@@ -3,7 +3,7 @@
  * is inserted as HTML, and only http(s) URLs are ever rendered as links.
  */
 
-export const LANG = { en: "en", ta: "ta", hi: "hi" };
+export const LANG = { en: "en", ta: "ta", hi: "hi", te: "te", kn: "kn", ml: "ml", bn: "bn", mr: "mr" };
 
 /** @param {string} id */
 export const $ = (id) => document.getElementById(id);

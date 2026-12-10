@@ -3,9 +3,10 @@
 import re
 
 from . import config
+from .languages import LANGUAGES
 
 TICKER_RE = re.compile(r"^\^?[A-Z0-9&\-]{1,20}(\.(NS|BO))?$")
-LANGS = {"en", "ta", "hi"}
+LANGS = set(LANGUAGES)
 MODES = {"analyze", "selftest", "ask"}
 
 
@@ -77,7 +78,7 @@ def request(body: object) -> dict:
         raise ValidationError(f"unknown mode {str(mode)[:20]!r}")
     lang = body.get("language") or "en"
     if lang not in LANGS:
-        raise ValidationError("'language' must be one of en, ta, hi")
+        raise ValidationError(f"'language' must be one of {', '.join(LANGUAGES)}")
     req = {"mode": mode, "language": lang, "tickers": tickers(body.get("tickers"))}
     if mode == "analyze":
         req["injected"] = feed(body.get("injected"))

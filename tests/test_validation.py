@@ -11,6 +11,10 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(req["language"], "en")
         self.assertEqual(req["injected"], [])
 
+    def test_all_indian_languages_accepted(self):
+        for lang in ("en", "ta", "hi", "te", "kn", "ml", "bn", "mr"):
+            self.assertEqual(request({"language": lang})["language"], lang)
+
     def test_tickers_are_normalised_and_capped(self):
         req = request({"tickers": [" tcs ", "RELIANCE.NS", "M&M", "BAJAJ-AUTO", "^NSEI", "INFY", "WIPRO", "ITC"]})
         self.assertEqual(len(req["tickers"]), config.MAX_TICKERS)

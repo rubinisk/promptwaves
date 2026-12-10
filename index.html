@@ -37,7 +37,16 @@
         <input id="tickers" autocomplete="off" spellcheck="false" aria-describedby="tick-help" value="RELIANCE, TCS, HDFCBANK, BAJFINANCE, INFY">
         <p id="tick-help" class="hint">Separate with commas. The .NS suffix is added for you.</p>
         <label for="lang">Explain the results in</label>
-        <select id="lang"><option value="en">English</option><option value="ta" lang="ta">தமிழ் (Tamil)</option><option value="hi" lang="hi">हिन्दी (Hindi)</option></select>
+        <select id="lang">
+          <option value="en">English</option>
+          <option value="ta" lang="ta">தமிழ் (Tamil)</option>
+          <option value="hi" lang="hi">हिन्दी (Hindi)</option>
+          <option value="te" lang="te">తెలుగు (Telugu)</option>
+          <option value="kn" lang="kn">ಕನ್ನಡ (Kannada)</option>
+          <option value="ml" lang="ml">മലയാളം (Malayalam)</option>
+          <option value="bn" lang="bn">বাংলা (Bengali)</option>
+          <option value="mr" lang="mr">मराठी (Marathi)</option>
+        </select>
         <div class="actions">
           <button type="button" class="primary" id="run" data-action="run">Run analysis</button>
           <span class="spin" id="spin" role="status" aria-live="polite">Analysts at work…</span>

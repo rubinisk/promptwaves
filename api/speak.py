@@ -36,11 +36,13 @@ class handler(BaseHTTPRequestHandler):
             return
         text, lang = req.get("text"), req.get("language", "en")
         if not isinstance(text, str) or not text.strip() or len(text) > MAX_TEXT or lang not in LANGS:
-            send_json(self, 400, {"error": f"'text' (1-{MAX_TEXT} chars) and 'language' (en/ta/hi) required"})
+            send_json(self, 400, {"error": f"'text' (1-{MAX_TEXT} chars) and a supported 'language' required"})
             return
         audio, err = tts(text, lang)
         if not audio:
-            send_json(self, 501 if "not set" in (err or "") else 502, {"error": err})
+            err = err or "voice unavailable"
+            status = 501 if "not set" in err else 422 if err.startswith("No ElevenLabs voice") else 502
+            send_json(self, status, {"error": err})
             return
         self.send_response(200)
         self.send_header("Content-Type", "audio/mpeg")

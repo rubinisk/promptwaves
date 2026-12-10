@@ -267,6 +267,59 @@ tr:target td { background: var(--tint-signal); }
 
 .foot { margin-top: 16px; color: var(--ink-3); font-size: 12.5px; }
 
+/* ---------- Indian scripts ---------- */
+/* Taller lines and native fallbacks so Tamil, Devanagari, Telugu, Kannada, Malayalam and Bengali
+   matras and conjuncts never clip. Fonts come from the reader's system: nothing extra is downloaded. */
+:lang(ta) { font-family: "IBM Plex Sans", "Noto Sans Tamil", "Latha", "Nirmala UI", system-ui, sans-serif; }
+:lang(hi), :lang(mr) { font-family: "IBM Plex Sans", "Noto Sans Devanagari", "Mangal", "Nirmala UI", system-ui, sans-serif; }
+:lang(te) { font-family: "IBM Plex Sans", "Noto Sans Telugu", "Gautami", "Nirmala UI", system-ui, sans-serif; }
+:lang(kn) { font-family: "IBM Plex Sans", "Noto Sans Kannada", "Tunga", "Nirmala UI", system-ui, sans-serif; }
+:lang(ml) { font-family: "IBM Plex Sans", "Noto Sans Malayalam", "Kartika", "Nirmala UI", system-ui, sans-serif; }
+:lang(bn) { font-family: "IBM Plex Sans", "Noto Sans Bengali", "Vrinda", "Nirmala UI", system-ui, sans-serif; }
+.explain:lang(ta), .explain:lang(hi), .explain:lang(te), .explain:lang(kn), .explain:lang(ml), .explain:lang(bn), .explain:lang(mr),
+.chat:lang(ta), .chat:lang(hi), .chat:lang(te), .chat:lang(kn), .chat:lang(ml), .chat:lang(bn), .chat:lang(mr),
+.disc:lang(ta), .disc:lang(hi), .disc:lang(te), .disc:lang(kn), .disc:lang(ml), .disc:lang(bn), .disc:lang(mr) {
+  line-height: 1.85; word-break: normal; overflow-wrap: anywhere;
+}
+
+/* ---------- interaction polish ---------- */
+::selection { background: var(--signal-fill); color: var(--on-signal); }
+:focus-visible { outline: 3px solid var(--signal-fill); outline-offset: 2px; border-radius: 4px; }
+.cite, select, input, textarea { transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease; }
+select:hover, input:hover, textarea:hover { border-color: var(--ink-3); }
+.primary { box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 6px 18px -8px var(--signal-fill); }
+.primary:hover { box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 10px 24px -10px var(--signal-fill); }
+.cite:focus-visible { outline-offset: 1px; }
+
+/* One orchestrated moment: results settle in, one stock card after another. */
+@keyframes settle { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+#out > .stock, #out > .card { animation: settle .45s cubic-bezier(.2, .7, .2, 1) both; }
+#out > :nth-child(2) { animation-delay: .07s; }
+#out > :nth-child(3) { animation-delay: .14s; }
+#out > :nth-child(4) { animation-delay: .21s; }
+#out > :nth-child(n+5) { animation-delay: .28s; }
+
+/* Probability bar fills from the left when a verdict appears. */
+@keyframes grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.verdict .bar { animation: grow .7s .15s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* Thin, themed scrollbars for wide tables. */
+.table-scroll { scrollbar-width: thin; scrollbar-color: var(--hair) transparent; }
+.table-scroll::-webkit-scrollbar { height: 8px; }
+.table-scroll::-webkit-scrollbar-thumb { background: var(--hair); border-radius: 8px; }
+tbody tr:hover td { background: var(--tint-signal); }
+
+/* ---------- print: a clean report on paper or PDF ---------- */
+@media print {
+  :root, [data-theme="light"] { --night: #fff; --panel: #fff; --panel-2: #f4f4f8; --hair: #ccd; --ink: #111; --ink-2: #333; --ink-3: #555; }
+  body { background: #fff; color: #111; }
+  .rail, .theme-toggle, .skip, .wave, button, .actions, .ask { display: none !important; }
+  .grid { grid-template-columns: 1fr; }
+  .stock, .card { break-inside: avoid; box-shadow: none; border-color: #ccd; }
+  a.cite { color: #111; background: none; border: 1px solid #ccd; }
+  #out > * { animation: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

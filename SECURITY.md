@@ -17,6 +17,6 @@ turns it into research for first-time investors. The main risks are manipulation
 | Malformed or oversized requests | Strict schema validation (types, lengths, allowed values) → 400; body over 2 MB → 413; internal errors never leak details | `desk/validation.py`, `desk/httputil.py` |
 | Secret leakage | API keys are read from environment variables on the server only; the browser never sees them | `desk/llm.py`, `desk/voice.py` |
 
-**Verification:** `python -m unittest discover -s tests -t .` (63 offline tests, 94% coverage) and the in-app **10-scenario attack self-test**.
+**Verification:** `python -m unittest discover -s tests -t .` (66 offline tests, 94% coverage) and the in-app **10-scenario attack self-test**.
 
 To report a vulnerability, open a private GitHub security advisory on this repository.

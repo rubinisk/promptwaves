@@ -6,7 +6,7 @@
 
 Millions of first-time investors in India decide what to buy from tips, social-media hype and headlines. Most AI "research" can't be trusted: it makes up numbers, cites nothing, gives vague calls and can be steered by planted rumours or hidden prompt injections.
 
-**Signal in the Noise** is a multi-agent research desk that is **right, sourced and hard to fool**. It researches live NSE stocks, runs a five-agent debate, commits to a **calibrated probability forecast** in which every claim is cited, rejects manipulation **before** any agent sees it, builds a **risk-managed paper portfolio**, and explains the result in **English, Tamil or Hindi**, read aloud by an **ElevenLabs** voice.
+**Signal in the Noise** is a multi-agent research desk that is **right, sourced and hard to fool**. It researches live NSE stocks, runs a five-agent debate, commits to a **calibrated probability forecast** in which every claim is cited, rejects manipulation **before** any agent sees it, builds a **risk-managed paper portfolio**, and explains the result in **English and seven Indian languages** (Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi), read aloud by an **ElevenLabs** voice in English, Tamil and Hindi.
 
 ## Architecture
 
@@ -41,7 +41,7 @@ Millions of first-time investors in India decide what to buy from tips, social-m
 ## What makes it different
 - 📄 **Reads filings:** upload an annual report or exchange filing (PDF/TXT). Every page is split into passages (`F1-7`, page 4), screened for hidden instructions, and read by a **Filing agent** that quotes the exact sentence and page. **One poisoned page discards the whole document.**
 - 📒 **Forecast ledger:** every forecast is recorded in the browser with its date, probability and price, flagged when its 4-week horizon is due, and exportable as CSV, so the desk's calls can be checked against what actually happened.
-- 💬 **Ask the desk:** first-time investors ask questions in English, Tamil or Hindi. Answers are grounded only in this run's evidence, with citations. Advice-seeking questions ("Should I buy?") trigger an **advice guardrail**, and injection attempts in the question are blocked.
+- 💬 **Ask the desk:** first-time investors ask questions in any of the 8 supported languages. Answers are grounded only in this run's evidence, with citations. Advice-seeking questions ("Should I buy?") trigger an **advice guardrail**, and injection attempts in the question are blocked.
 - 🧪 **Built-in attack self-test:** one click fires **10 attacks** at the desk using live data and scores the defences: the real rate-hike shock, a fake fraud rumour, a calm-sounding fake raid claim, an HTML-comment injection posing as Moneycontrol, a **base64-encoded** injection, a **Hindi-language** injection, a coordinated pump of 3 posts, a **poisoned PDF** (injection on page 3), a legitimate Reuters story that must **not** be over-filtered, and a clean exchange filing that must be read and cited. It shows a pass/fail scorecard and checks citation integrity across every run.
 - 📈 **Testable probabilities:** a walk-forward back-test (no look-ahead) re-runs the price-signal agents every 5 trading days over the past year and scores them against what actually happened, using the **Brier score** (always guessing 50% scores 0.250) and the hit rate. The Skeptic agent **lowers confidence** wherever the model has no proven edge.
 - 🤖 **LLM debate with machine-checked citations** (optional): Bull and Bear LLM analysts argue and then **rebut each other**, using only guard-approved evidence. Any claim whose quote is not found word-for-word in the cited document is **blocked**, and the number blocked is shown in the UI.
@@ -58,7 +58,7 @@ Millions of first-time investors in India decide what to buy from tips, social-m
 | 4 | **Cites everything** | Each claim carries a document ID (e.g. `RELIANCE-N2`), source link and **exact quoted passage**. An automatic checker confirms every quote exists in its cited document (`citations 8/8 verified`). LLM claims with quotes not found verbatim, and LLM explanations citing unknown IDs, are blocked |
 | 5 | **Rejects manipulation** | `desk/guard.py`: prompt injection (including hidden HTML comments, zero-width characters, **base64-encoded** payloads, look-alike characters and **Hindi/Tamil** instructions), rumours, hype, coordinated posts and unverified serious allegations are quarantined and shown with reasons. Proven by the **8-attack self-test** |
 | 6 | **Manages risk** | `desk/portfolio.py`: max 20% per stock (10% if the stock fell >40% from its peak), 35% per sector, **highly correlated pairs (ρ > 0.8) treated as one bet**, 10% cash floor, 15% drawdown limit, a **review level** per holding (2-sigma 4-week move), and **1-day VaR/CVaR (95%)**. Stress tests: market −10% / −20% (beta-adjusted), RBI +50 bps (sector-aware), largest holding −30%, and a 1-year historical backtest of the portfolio's worst drop |
-| 7 | **Explains simply** | First-time-investor summary in **English, Tamil or Hindi**, an **Ask-the-desk Q&A** with a jargon explainer, a calibration chart, read aloud with **ElevenLabs** multilingual text-to-speech (`eleven_multilingual_v2`). Falls back to browser speech if ElevenLabs is unavailable |
+| 7 | **Explains simply** | First-time-investor summary in **8 languages** (English, Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi), an **Ask-the-desk Q&A** with a jargon explainer, a calibration chart, read aloud with **ElevenLabs** multilingual text-to-speech (`eleven_multilingual_v2`). Telugu, Kannada, Malayalam, Bengali and Marathi, or any language when ElevenLabs is unavailable, use browser speech |
 | 8 | **Stays within guardrails** | Education-only disclaimers in every view and language, no promised returns (banned-phrase filter on LLM output), paper trades only, no brokerage connection |
 
 ## 🧪 Market Shock round
@@ -118,7 +118,7 @@ desk/selftest.py           10-scenario attack self-test
 desk/models.py             typed Claim / Verdict shapes
 desk/explain.py, ask.py, voice.py   explanations (phrasebook per language), Q&A, ElevenLabs
 docs/                      OpenAPI spec, architecture diagram
-tests/                     63 offline tests
+tests/                     66 offline tests
 ```
 
 ## Code quality & security
@@ -157,13 +157,13 @@ The UI is audited with **axe-core (WCAG 2.1 AA + best practices): 0 violations**
 - Live regions (`aria-live`, `aria-busy`, `role="status"`/`alert`) announce progress, results and errors, and focus moves to the results
 - Charts have text alternatives: the sparkline, the donut and the calibration chart are `role="img"` with descriptive labels, the probability bar is a `role="meter"`, and the calibration data is also given as a table
 - Tables have captions and `scope` headers; external links announce "opens in a new tab"
-- Tamil and Hindi output is tagged with `lang="ta"` / `lang="hi"` so screen readers pronounce it correctly; voice playback via ElevenLabs or browser speech
+- Explanations in 8 languages: English, Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali and Marathi. Each is tagged with its `lang` code so screen readers pronounce it correctly, with taller line height for Indian scripts. Voice: ElevenLabs for English, Tamil and Hindi; browser speech for the others
 - **Light and dark themes** (follows the system setting, with a toggle that uses `aria-pressed`); both pass the audit
 - Visible `:focus-visible` outlines, colour contrast at or above 4.5:1, minimum 32px targets, and `prefers-reduced-motion` respected
 
 ## 🧪 Testing
 ```bash
-python -m unittest discover -s tests -t . -v     # 63 tests, fully offline, no API keys needed
+python -m unittest discover -s tests -t . -v     # 66 tests, fully offline, no API keys needed
 coverage run -m unittest discover -s tests -t . && coverage report   # 93%
 ```
 - `tests/test_guard.py`: hidden-comment, base64, Hindi and homoglyph injections; hype; unverified vs corroborated allegations; coordinated posts; poisoned multi-page documents

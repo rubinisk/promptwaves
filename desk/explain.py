@@ -1,14 +1,21 @@
-"""Plain-language explanation for first-time investors in English, Tamil or Hindi.
+"""Plain-language explanation for first-time investors in English and seven Indian languages.
 
 Uses an LLM (Gemini or Claude) if an API key is set, with output validation; otherwise templates.
 """
 
 import re
 
+from .languages import llm_name
+
 DISCLAIMER = {
     "en": "This is for education only, not investment advice. Probabilities can be wrong; you can lose money in markets.",
     "ta": "இது கல்விக்காக மட்டுமே; முதலீட்டு ஆலோசனை அல்ல. கணிப்புகள் தவறாகலாம்; பங்குச் சந்தையில் பணத்தை இழக்கவும் நேரிடலாம்.",
     "hi": "यह केवल शिक्षा के लिए है, निवेश सलाह नहीं। अनुमान गलत हो सकते हैं; बाज़ार में पैसा डूब भी सकता है।",
+    "te": "ఇది విద్య కోసం మాత్రమే, పెట్టుబడి సలహా కాదు. అంచనాలు తప్పు కావచ్చు; మార్కెట్‌లో డబ్బు నష్టపోయే అవకాశం ఉంది.",
+    "kn": "ಇದು ಶಿಕ್ಷಣಕ್ಕಾಗಿ ಮಾತ್ರ, ಹೂಡಿಕೆ ಸಲಹೆಯಲ್ಲ. ಅಂದಾಜುಗಳು ತಪ್ಪಾಗಬಹುದು; ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಹಣ ಕಳೆದುಕೊಳ್ಳುವ ಸಾಧ್ಯತೆಯೂ ಇದೆ.",
+    "ml": "ഇത് പഠനാവശ്യത്തിന് മാത്രമാണ്, നിക്ഷേപ ഉപദേശമല്ല. പ്രവചനങ്ങൾ തെറ്റാകാം; വിപണിയിൽ പണം നഷ്ടപ്പെടാനും സാധ്യതയുണ്ട്.",
+    "bn": "এটি শুধুমাত্র শিক্ষার জন্য, বিনিয়োগের পরামর্শ নয়। অনুমান ভুল হতে পারে; বাজারে টাকা হারানোর ঝুঁকিও আছে।",
+    "mr": "हे केवळ शिक्षणासाठी आहे, गुंतवणूक सल्ला नाही. अंदाज चुकू शकतात; बाजारात पैसे गमावण्याचीही शक्यता असते.",
 }
 
 
@@ -41,13 +48,63 @@ PHRASES: dict[str, dict[str, str]] = {
         "bad": "चेतावनी के संकेत: ",
         "rejected": "{n} अविश्वसनीय या भ्रामक जानकारियाँ खारिज की गईं।",
     },
+    "te": {
+        "head": "సరళంగా చెప్పాలంటే: మా AI విశ్లేషకుల అంచనా ప్రకారం, రాబోయే 4 వారాల్లో {name} షేరు "
+        "NIFTY 50 మార్కెట్ సూచీ కంటే {verb} అవకాశం {p}%. ఇది ఒక సంభావ్యత మాత్రమే, హామీ కాదు.",
+        "up": "మెరుగ్గా రాణించే",
+        "down": "వెనుకబడే",
+        "good": "మంచి సంకేతాలు: ",
+        "bad": "హెచ్చరిక సంకేతాలు: ",
+        "rejected": "{n} నమ్మదగని లేదా మోసపూరిత సమాచారాన్ని తిరస్కరించాము.",
+    },
+    "kn": {
+        "head": "ಸರಳವಾಗಿ ಹೇಳುವುದಾದರೆ: ನಮ್ಮ AI ವಿಶ್ಲೇಷಕರ ಅಂದಾಜಿನ ಪ್ರಕಾರ, ಮುಂದಿನ 4 ವಾರಗಳಲ್ಲಿ {name} ಷೇರು "
+        "NIFTY 50 ಸೂಚ್ಯಂಕಕ್ಕಿಂತ {verb} ಸಾಧ್ಯತೆ {p}%. ಇದು ಕೇವಲ ಸಂಭವನೀಯತೆ, ಭರವಸೆಯಲ್ಲ.",
+        "up": "ಉತ್ತಮವಾಗಿ ಸಾಗುವ",
+        "down": "ಹಿಂದುಳಿಯುವ",
+        "good": "ಉತ್ತಮ ಸೂಚನೆಗಳು: ",
+        "bad": "ಎಚ್ಚರಿಕೆಯ ಸೂಚನೆಗಳು: ",
+        "rejected": "{n} ವಿಶ್ವಾಸಾರ್ಹವಲ್ಲದ ಅಥವಾ ತಪ್ಪುದಾರಿಗೆಳೆಯುವ ಮಾಹಿತಿಯನ್ನು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ.",
+    },
+    "ml": {
+        "head": "ലളിതമായി പറഞ്ഞാൽ: ഞങ്ങളുടെ AI വിശകലന വിദഗ്ധരുടെ കണക്കുപ്രകാരം, അടുത്ത 4 ആഴ്ചകളിൽ {name} ഓഹരി "
+        "NIFTY 50 സൂചികയെക്കാൾ {verb} {p}% സാധ്യതയുണ്ട്. ഇതൊരു സാധ്യത മാത്രമാണ്, ഉറപ്പല്ല.",
+        "up": "മികച്ച പ്രകടനം കാഴ്ചവെക്കാൻ",
+        "down": "പിന്നിലാകാൻ",
+        "good": "നല്ല സൂചനകൾ: ",
+        "bad": "മുന്നറിയിപ്പ് സൂചനകൾ: ",
+        "rejected": "വിശ്വസനീയമല്ലാത്തതോ തെറ്റിദ്ധരിപ്പിക്കുന്നതോ ആയ {n} വിവരങ്ങൾ ഒഴിവാക്കി.",
+    },
+    "bn": {
+        "head": "সহজ কথায়: আমাদের AI বিশ্লেষকদের অনুমান অনুযায়ী, আগামী 4 সপ্তাহে {name} শেয়ারের "
+        "NIFTY 50 সূচকের চেয়ে {verb} সম্ভাবনা {p}%। এটি শুধু একটি সম্ভাবনা, কোনো প্রতিশ্রুতি নয়।",
+        "up": "ভালো করার",
+        "down": "পিছিয়ে পড়ার",
+        "good": "ভালো লক্ষণ: ",
+        "bad": "সতর্কতার লক্ষণ: ",
+        "rejected": "{n}টি অবিশ্বস্ত বা বিভ্রান্তিকর তথ্য বাদ দেওয়া হয়েছে।",
+    },
+    "mr": {
+        "head": "सोप्या शब्दांत: आमच्या AI विश्लेषकांच्या अंदाजानुसार, पुढील 4 आठवड्यांत {name} शेअरची "
+        "NIFTY 50 निर्देशांकापेक्षा {verb} शक्यता {p}% आहे. ही फक्त एक शक्यता आहे, खात्री नाही.",
+        "up": "चांगली कामगिरी करण्याची",
+        "down": "मागे पडण्याची",
+        "good": "चांगले संकेत: ",
+        "bad": "धोक्याचे संकेत: ",
+        "rejected": "{n} अविश्वसनीय किंवा दिशाभूल करणारी माहिती नाकारली गेली.",
+    },
 }
 
 
-# Evidence categories in Tamil and Hindi, so explanations without an LLM stay in one language.
+# Evidence categories in each Indian language, so explanations without an LLM stay in one language.
 CATEGORY = {
     "ta": {"price": "விலைப் போக்கு", "news": "செய்தி", "macro": "பொருளாதாரச் சூழல்", "filing": "நிறுவன அறிக்கை"},
     "hi": {"price": "कीमत का रुझान", "news": "खबर", "macro": "आर्थिक माहौल", "filing": "कंपनी की रिपोर्ट"},
+    "te": {"price": "ధర ధోరణి", "news": "వార్త", "macro": "ఆర్థిక వాతావరణం", "filing": "కంపెనీ నివేదిక"},
+    "kn": {"price": "ಬೆಲೆಯ ಪ್ರವೃತ್ತಿ", "news": "ಸುದ್ದಿ", "macro": "ಆರ್ಥಿಕ ಪರಿಸ್ಥಿತಿ", "filing": "ಕಂಪನಿ ವರದಿ"},
+    "ml": {"price": "വിലയുടെ പ്രവണത", "news": "വാർത്ത", "macro": "സാമ്പത്തിക സാഹചര്യം", "filing": "കമ്പനി റിപ്പോർട്ട്"},
+    "bn": {"price": "দামের প্রবণতা", "news": "খবর", "macro": "অর্থনৈতিক পরিস্থিতি", "filing": "কোম্পানির রিপোর্ট"},
+    "mr": {"price": "किंमतीचा कल", "news": "बातमी", "macro": "आर्थिक वातावरण", "filing": "कंपनीचा अहवाल"},
 }
 
 
@@ -85,7 +142,6 @@ def template(name: str, v: dict, claims: list[dict], n_rejected: int, lang: str)
     return "\n\n".join(parts)
 
 
-LANG_NAME = {"en": "simple English", "ta": "simple Tamil", "hi": "simple Hindi"}
 BANNED = re.compile(r"guarantee|sure.?shot|buy now|definitely|100%|risk.?free", re.I)
 
 
@@ -96,7 +152,7 @@ def _prompt(name: str, v: dict, claims: list[dict], lang: str) -> str:
         if c["doc_id"] and c["stance"]
     )
     return (
-        f"You explain stock research to a first-time investor in India. Write 90-130 words in {LANG_NAME[lang]}.\n"
+        f"You explain stock research to a first-time investor in India. Write 90-130 words in {llm_name(lang)}.\n"
         f"Verdict: {v['thesis']}\n"
         "Use ONLY the evidence lines below. After each fact, cite its ID in square brackets exactly as given, e.g. [ABC-N1]. "
         "Do not add any number, event or fact that is not in the evidence. Do not recommend buying or selling. "

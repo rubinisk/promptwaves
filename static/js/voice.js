@@ -3,7 +3,7 @@ import { fetchSpeech } from "./api.js";
 import { $ } from "./dom.js";
 import { state } from "./state.js";
 
-const SPEECH_LANG = { en: "en-IN", ta: "ta-IN", hi: "hi-IN" };
+const SPEECH_LANG = { en: "en-IN", ta: "ta-IN", hi: "hi-IN", te: "te-IN", kn: "kn-IN", ml: "ml-IN", bn: "bn-IN", mr: "mr-IN" };
 let current = null;
 
 function browserSpeech(text, language) {
@@ -29,7 +29,7 @@ export async function speak(index) {
     label.textContent = "voice: ElevenLabs";
   } catch {
     browserSpeech(text, language);
-    label.textContent = "voice: browser (ElevenLabs unavailable)";
+    label.textContent = "voice: browser";
   }
   btn.disabled = false;
   btn.textContent = "Listen";

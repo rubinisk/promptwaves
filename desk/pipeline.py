@@ -17,6 +17,7 @@ from .data import Document, fetch_chart, injected_documents, news_documents
 from .explain import DISCLAIMER, explain
 from .features import compute_metrics, price_document
 from .guard import screen
+from .languages import LANGUAGES
 from .llm import STATS, available, provider_name
 from .llm_agents import llm_debate
 from .models import Claim, Verdict
@@ -245,7 +246,7 @@ def _portfolio(results: list[dict], ctx: dict) -> tuple[dict, list[dict], dict |
 def run(ctx: dict, injected: list[dict] | None = None, language: str = "en", light: bool = False) -> dict:
     """Run one analysis pass over gathered data. light=True skips LLM calls (used by the self-test)."""
     t0, calls0 = time.time(), STATS["calls"]
-    language = language if language in ("en", "ta", "hi") else "en"
+    language = language if language in LANGUAGES else "en"
     ev = _collect_evidence(ctx, injected)
     llm = {} if light else _llm_round(ctx, ev)
     results = [_analyse_ticker(t, ctx, ev, llm.get(t)) for t in ctx["tickers"]]

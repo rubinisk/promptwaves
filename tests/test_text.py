@@ -40,12 +40,25 @@ class LocalisedTemplateTests(unittest.TestCase):
     ]
     verdict = {"direction": "outperform", "probability": 0.6}
 
-    def test_tamil_and_hindi_need_no_english_claim_text(self):
-        for lang in ("ta", "hi"):
+    def test_indian_languages_need_no_english_claim_text(self):
+        for lang in ("ta", "hi", "te", "kn", "ml", "bn", "mr"):
             text = template("TCS", self.verdict, self.claims, 0, lang)
             self.assertNotIn("Beating", text)
             self.assertIn("[TCS-P1]", text)
             self.assertIn("[U1]", text)
+
+    def test_every_language_has_a_full_phrasebook(self):
+        from desk.explain import CATEGORY, DISCLAIMER, PHRASES
+        from desk.languages import LANGUAGES
+
+        for lang in LANGUAGES:
+            self.assertEqual(set(PHRASES[lang]), set(PHRASES["en"]), lang)
+            self.assertIn(lang, DISCLAIMER)
+            if lang != "en":
+                self.assertEqual(set(CATEGORY[lang]), {"price", "news", "macro", "filing"}, lang)
+            text = template("TCS", {"direction": "underperform", "probability": 0.4}, self.claims, 2, lang)
+            self.assertIn("40", text)
+            self.assertIn(DISCLAIMER[lang], text)
 
     def test_english_keeps_claim_text(self):
         self.assertIn("Beating the NIFTY 50", template("TCS", self.verdict, self.claims, 0, "en"))

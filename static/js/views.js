@@ -53,7 +53,7 @@ function explanationSection(s, i, language) {
   return `<div class="section-head"><h3>In plain words</h3>
       <button type="button" class="secondary small" id="spk${i}" data-action="speak" data-i="${i}" aria-label="Listen to the explanation for ${esc(s.name)}">Listen</button></div>
     <div class="explain" lang="${LANG[language] || "en"}">${linkCites(s.explanation.text)}</div>
-    <p class="engine">Written by ${esc(s.explanation.engine)}; <span id="eng${i}">voice: ElevenLabs</span></p>`;
+    <p class="engine">Written by ${esc(s.explanation.engine)}; <span id="eng${i}">voice: ${["en", "ta", "hi"].includes(language) ? "ElevenLabs" : "browser"}</span></p>`;
 }
 
 function agentBadge(c) {

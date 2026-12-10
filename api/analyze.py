@@ -24,7 +24,7 @@ class handler(BaseHTTPRequestHandler):
             {
                 "status": "ok",
                 "modes": sorted(validation.MODES),
-                "usage": "POST {tickers: [...], injected: [...], language: en|ta|hi, mode?}",
+                "usage": "POST {tickers: [...], injected: [...], language: en|ta|hi|te|kn|ml|bn|mr, mode?}",
             },
         )
 

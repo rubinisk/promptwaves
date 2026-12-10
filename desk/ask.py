@@ -7,6 +7,7 @@ injection attempts in the question are blocked.
 import re
 
 from .guard import INJECTION, _hits, sanitize
+from .languages import llm_name
 from .llm import available, complete, provider_name
 
 ADVICE = re.compile(
@@ -79,7 +80,7 @@ def ask(question: str, ctx: dict, language: str = "en") -> dict:
     ev = (ctx.get("evidence") or [])[:25]
     ids = {e.get("id") for e in ev} | {c.get("doc_id") for c in ctx.get("claims") or [] if c.get("doc_id")}
     if available() and ev:
-        lang = {"en": "simple English", "ta": "simple Tamil", "hi": "simple Hindi"}.get(language, "simple English")
+        lang = llm_name(language)
         evtxt = "\n".join(
             f'<doc id="{e.get("id")}" source="{e.get("source")}">{str(e.get("text"))[:400]}</doc>' for e in ev
         )

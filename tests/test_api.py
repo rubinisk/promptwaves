@@ -68,6 +68,8 @@ class ApiTests(unittest.TestCase):
         try:
             code, body = post(url, {"text": "hello"})
             self.assertEqual(code, 501)
+            code, body = post(url, {"text": "hello", "language": "kn"})
+            self.assertEqual(code, 422)  # browser speech is used for this language
         finally:
             srv.shutdown()
             srv.server_close()

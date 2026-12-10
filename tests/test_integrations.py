@@ -163,6 +163,16 @@ class VoiceTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {}, clear=True):
             self.assertEqual(voice.tts("hi")[0], None)
 
+    def test_language_without_elevenlabs_voice_falls_back(self):
+        with (
+            mock.patch.dict(os.environ, {"ELEVENLABS_API_KEY": "k"}),
+            mock.patch("urllib.request.urlopen") as up,
+        ):
+            audio, err = voice.tts("text", "te")
+        self.assertIsNone(audio)
+        self.assertIn("No ElevenLabs voice", err or "")
+        up.assert_not_called()  # no paid call for a language it cannot speak
+
     def test_success_strips_citations(self):
         with (
             mock.patch.dict(os.environ, {"ELEVENLABS_API_KEY": "k"}),

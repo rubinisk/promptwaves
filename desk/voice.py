@@ -1,4 +1,4 @@
-"""ElevenLabs text-to-speech for the plain-language explanation (English, Tamil, Hindi).
+"""ElevenLabs text-to-speech for the plain-language explanation (English, Tamil, Hindi; others use browser speech).
 
 The API key stays server-side (ELEVENLABS_API_KEY env var); the browser never sees it.
 """
@@ -11,12 +11,15 @@ import urllib.error
 import urllib.request
 
 from .config import ELEVENLABS_MODEL, ELEVENLABS_VOICE_ID
+from .languages import ELEVENLABS_LANGS
 
 log = logging.getLogger(__name__)
 
 
 def tts(text: str, language: str = "en") -> tuple[bytes | None, str | None]:
     """Return (mp3 bytes, None) or (None, error message); citation IDs are removed before speaking."""
+    if language not in ELEVENLABS_LANGS:
+        return None, f"No ElevenLabs voice for language '{language}'"
     key = os.environ.get("ELEVENLABS_API_KEY")
     if not key:
         return None, "ELEVENLABS_API_KEY not set"
