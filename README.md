@@ -2,7 +2,7 @@
 
 **promptwaves hackathon by jsmyn.labs, 9–10 Dec 2026**
 
-**Live demo:** _add your Vercel URL here_ · **Demo video:** _add link_ · Education only, not investment advice; paper trading only.
+**Live demo:** https://promptwaves1.vercel.app · **Demo video:** _link on Devfolio_ · Education only, not investment advice; paper trading only.
 
 Millions of first-time investors in India decide what to buy from tips, social-media hype and headlines. Most AI "research" can't be trusted: it makes up numbers, cites nothing, gives vague calls and can be steered by planted rumours or hidden prompt injections.
 
