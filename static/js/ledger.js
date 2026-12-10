@@ -38,8 +38,8 @@ export function ledgerCard(report) {
   const now = new Date();
   const body = store.get(KEY, []).slice(-15).reverse().map((r) => ledgerRow(r, latest[r.ticker], now)).join("");
   return `<div class="card"><h2>Forecast ledger</h2>
-    <p class="muted">Every forecast is saved in this browser so it can be checked after its 4-week horizon. That is how we keep the desk honest. Nothing is sent anywhere.</p>
-    <table class="ledger"><caption class="sr-only">Saved forecasts</caption><tr><th scope="col">Date</th><th scope="col">Stock</th><th scope="col">P(outperform)</th><th scope="col">Confidence</th><th scope="col">Price change since</th><th scope="col">Status</th></tr>${body}</table>
+    <p class="muted">Every forecast is saved in this browser, so you can check it once its four weeks are up. Nothing is sent anywhere.</p>
+    <div class="table-scroll" role="region" aria-label="Saved forecasts" tabindex="0"><table class="ledger"><caption class="sr-only">Saved forecasts</caption><tr><th scope="col">Date</th><th scope="col">Stock</th><th scope="col">P(outperform)</th><th scope="col">Confidence</th><th scope="col">Price change since</th><th scope="col">Status</th></tr>${body}</table></div>
     <div class="row" style="margin-top:8px"><button type="button" class="ghost small" data-action="ledger-csv">Download ledger (CSV)</button><button type="button" class="ghost small" data-action="ledger-clear">Clear ledger</button></div></div>`;
 }
 

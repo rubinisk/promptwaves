@@ -5,6 +5,7 @@ from collections.abc import Callable
 
 from ..data import Document
 from ..models import Claim
+from ..text import count_terms
 
 POSITIVE_TERMS = (
     "beats estimate", "beat estimate", "record", "surge", "soar", "jump", "rall", "upgrade", "raises target",
@@ -22,9 +23,8 @@ NEWS_KINDS = ("news", "injected")
 
 
 def polarity(text: str) -> int:
-    """Return positive minus negative keyword hits in a headline or sentence."""
-    t = text.lower()
-    return sum(k in t for k in POSITIVE_TERMS) - sum(k in t for k in NEGATIVE_TERMS)
+    """Return positive minus negative keyword hits, ignoring negated terms ("did not jump", "denies fraud")."""
+    return count_terms(text, POSITIVE_TERMS) - count_terms(text, NEGATIVE_TERMS)
 
 
 def claim(agent: str, stance: int, weight: float, text: str, doc: Document | None, quote: str) -> Claim:

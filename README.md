@@ -2,6 +2,8 @@
 
 **promptwaves hackathon by jsmyn.labs, 9–10 Dec 2026**
 
+**Live demo:** _add your Vercel URL here_ · **Demo video:** _add link_ · Education only, not investment advice; paper trading only.
+
 Millions of first-time investors in India decide what to buy from tips, social-media hype and headlines. Most AI "research" can't be trusted: it makes up numbers, cites nothing, gives vague calls and can be steered by planted rumours or hidden prompt injections.
 
 **Signal in the Noise** is a multi-agent research desk that is **right, sourced and hard to fool**. It researches live NSE stocks, runs a five-agent debate, commits to a **calibrated probability forecast** in which every claim is cited, rejects manipulation **before** any agent sees it, builds a **risk-managed paper portfolio**, and explains the result in **English, Tamil or Hindi**, read aloud by an **ElevenLabs** voice.
@@ -78,6 +80,18 @@ Judges can **add any item to the feed and re-run the analysis live**. The app sh
 3. **Voice (ElevenLabs):** add the environment variable `ELEVENLABS_API_KEY` (from elevenlabs.io → Profile → API Keys). Optional: `ELEVENLABS_VOICE_ID` and `ELEVENLABS_MODEL` (default `eleven_multilingual_v2`). Redeploy after adding it.
 4. *(Optional)* For the **LLM debate round and LLM-written explanations**, add `GEMINI_API_KEY` (free from Google AI Studio) or `ANTHROPIC_API_KEY`, then redeploy. Without a key, the app runs in deterministic mode and works fully.
 
+### Environment variables
+None are required: without keys the app runs in deterministic mode (rule-based agents, template explanations, browser voice).
+
+| Variable | Required | What it enables |
+|---|---|---|
+| `GEMINI_API_KEY` | optional | LLM Bull/Bear debate with rebuttals, LLM explanations and Q&A (Gemini 2.5 Flash, thinking off for speed) |
+| `ANTHROPIC_API_KEY` | optional | Same as above with Claude; used instead of Gemini when both are set |
+| `ELEVENLABS_API_KEY` | optional | ElevenLabs voice for 🔊 Listen (falls back to browser speech) |
+| `GEMINI_MODEL`, `ANTHROPIC_MODEL`, `ELEVENLABS_MODEL`, `ELEVENLABS_VOICE_ID` | optional | Override the defaults in `desk/config.py` |
+
+Keys are read only on the server and never sent to the browser.
+
 `index.html` is the frontend; `api/analyze.py` (research) and `api/speak.py` (ElevenLabs voice) are Python serverless functions (no requirements.txt needed). The ElevenLabs key stays on the server. The backend uses **only the Python standard library**, so there are no dependencies to install and cold starts are fast.
 
 ## Project structure
@@ -104,7 +118,7 @@ desk/selftest.py           10-scenario attack self-test
 desk/models.py             typed Claim / Verdict shapes
 desk/explain.py, ask.py, voice.py   explanations (phrasebook per language), Q&A, ElevenLabs
 docs/                      OpenAPI spec, architecture diagram
-tests/                     52 offline tests
+tests/                     63 offline tests
 ```
 
 ## Code quality & security
@@ -149,7 +163,7 @@ The UI is audited with **axe-core (WCAG 2.1 AA + best practices): 0 violations**
 
 ## 🧪 Testing
 ```bash
-python -m unittest discover -s tests -t . -v     # 52 tests, fully offline, no API keys needed
+python -m unittest discover -s tests -t . -v     # 63 tests, fully offline, no API keys needed
 coverage run -m unittest discover -s tests -t . && coverage report   # 93%
 ```
 - `tests/test_guard.py`: hidden-comment, base64, Hindi and homoglyph injections; hype; unverified vs corroborated allegations; coordinated posts; poisoned multi-page documents
@@ -158,10 +172,31 @@ coverage run -m unittest discover -s tests -t . && coverage report   # 93%
 - `tests/test_pipeline.py`: an end-to-end offline run (incl. Tamil), the 10/10 self-test, blocking of hallucinated LLM claims, and Ask-the-desk guardrails
 - `tests/test_api.py`: the serverless handlers over real HTTP, including 400/413 handling and security headers
 - `tests/test_validation.py`: request schema validation
+- `tests/test_text.py`: negation-aware sentiment, headline similarity, Tamil/Hindi explanations without English text
 - `tests/test_frontend.py`: accessibility and CSP rules (labels, landmarks, no inline scripts or handlers, escaping, headers)
 - `tests/test_integrations.py`: Yahoo, Google News, Anthropic, Gemini and ElevenLabs clients against fake responses (success, failure, invalid LLM output)
 
 CI runs lint, format check and the tests on every push (`.github/workflows/ci.yml`).
+
+## Screenshots
+Add images to `docs/screenshots/` and they will show here:
+
+| | |
+|---|---|
+| ![Attack self-test](docs/screenshots/01-selftest-10-of-10.png) | ![Stock research card](docs/screenshots/02-stock-card-citations.png) |
+| ![Market Shock before and after](docs/screenshots/03-market-shock-before-after.png) | ![Rejected manipulation](docs/screenshots/04-rejected-items.png) |
+| ![Paper portfolio and risk](docs/screenshots/05-portfolio-risk.png) | ![Tamil explanation](docs/screenshots/06-tamil-explanation.png) |
+
+## Limitations
+Stated plainly so the results are read correctly:
+- **Forecasts are rule-based and modest.** The Judge combines weighted, cited claims into a probability capped at 25–75%. The back-test validates only the price-signal part over about one year; news and LLM claims are not back-tested. A Brier score near 0.25 means no proven edge, and the app says so.
+- **News is headline-level.** Google News RSS and Yahoo search return headlines, so news citations quote the headline, not the article body. Uploaded filings are cited at passage and page level.
+- **Filings are read only when uploaded.** The app does not yet fetch NSE/BSE announcements automatically.
+- **Sentiment and macro detection use keyword rules.** Negation is handled ("did not jump" and "denies fraud" read as neutral), but sarcasm and novel phrasing can still be misread.
+- **Coordinated-post detection** compares feed items with each other (including reworded copies) and flags copycat headlines across three or more low-credibility sites; it does not track campaigns over time.
+- **Market data comes from unofficial Yahoo Finance endpoints** that can rate-limit or change. When prices are unavailable the app says so and analyses news only.
+- **The forecast ledger lives in the browser** (localStorage); it is not shared across devices.
+- **Paper trading only.** No brokerage connection, no real orders, not investment advice.
 
 ## Data sources
 - **Yahoo Finance chart API**: NSE daily prices (`.NS` tickers) and the NIFTY 50 (`^NSEI`)
@@ -175,6 +210,7 @@ Data is used for research and education only, under each provider's terms.
 - Core pipeline: rule-based and statistical agents in pure Python (deterministic, auditable, zero cost per run)
 - Optional LLM for the debate round and explanations: Google Gemini (`gemini-2.5-flash`) or Anthropic Claude. Outputs are validated for citation IDs and advice language
 - Voice: **ElevenLabs** text-to-speech API (`eleven_multilingual_v2`)
+- Fonts: **Bricolage Grotesque** and **IBM Plex Sans** (SIL Open Font License), self-hosted in `static/fonts/` so the strict CSP needs no font CDN
 - **AI coding assistant used: Claude (Anthropic)**
 - ⚠️ **Not investment advice.** Research and education only. Forecasts are probabilities and can be wrong. Paper trading only.
 

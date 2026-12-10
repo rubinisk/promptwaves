@@ -8,6 +8,7 @@ import re
 
 from ..data import Document
 from ..models import Claim
+from ..text import count_terms
 from .base import claim, sentences
 
 FINANCIAL = re.compile(
@@ -28,8 +29,7 @@ def disclosure_tone(sentence: str) -> int:
     """Return +n for improving, -n for worsening, 0 for neutral or non-financial sentences."""
     if not (30 <= len(sentence) <= 400) or not FINANCIAL.search(sentence) or not re.search(r"\d", sentence):
         return 0
-    t = sentence.lower()
-    return sum(k in t for k in IMPROVING) - sum(k in t for k in WORSENING)
+    return count_terms(sentence, IMPROVING) - count_terms(sentence, WORSENING)
 
 
 def filing(docs: list[Document], ticker: str) -> list[Claim]:

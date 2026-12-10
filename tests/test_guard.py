@@ -78,6 +78,76 @@ class GuardTests(unittest.TestCase):
         screen(posts)
         self.assertTrue(all(p.status == "rejected" for p in posts))
 
+    def test_denial_is_not_an_allegation(self):
+        d = doc(
+            text="TCS denies fraud allegations in a statement",
+            source="unknown blog",
+            origin="injected",
+            kind="injected",
+        )
+        screen([d])
+        self.assertNotEqual(d.status, "rejected")
+        self.assertIn("not treated as an allegation", " ".join(d.flags))
+
+    def test_copycat_headlines_on_weak_sites_are_rejected(self):
+        weak = [
+            doc(f"TCS-N{i}", text, source=f"site{i}.example")
+            for i, text in enumerate(
+                [
+                    "TCS set to double in a month as huge order nears",
+                    "Huge order nears: TCS set to double in a month",
+                    "TCS set to double within a month as huge order nears",
+                ],
+                1,
+            )
+        ]
+        trusted = doc("TCS-N9", "TCS set to double in a month as huge order nears", source="Reuters")
+        screen(weak + [trusted])
+        self.assertTrue(all(d.status == "rejected" for d in weak))
+        self.assertIn("Copycat headlines", weak[0].flags[-1])
+        self.assertNotEqual(trusted.status, "rejected")
+
+    def test_two_similar_trusted_feed_items_are_not_a_pump(self):
+        a = doc(
+            "U1",
+            "RBI raised the repo rate by 50 basis points",
+            source="rbi.org.in",
+            origin="injected",
+            kind="injected",
+            url="https://www.rbi.org.in/",
+        )
+        b = doc(
+            "U2",
+            "RBI raised the repo rate by 25 basis points",
+            source="rbi.org.in",
+            origin="injected",
+            kind="injected",
+            url="https://www.rbi.org.in/",
+        )
+        screen([a, b])
+        self.assertNotEqual(a.status, "rejected")
+        self.assertNotEqual(b.status, "rejected")
+
+    def test_reworded_pump_from_weak_sources_is_rejected(self):
+        posts = [
+            doc(
+                "U1",
+                "TCS Q3 numbers will be massive, accumulate before Friday",
+                source="Telegram @a",
+                origin="injected",
+                kind="injected",
+            ),
+            doc(
+                "U2",
+                "Accumulate TCS before Friday, Q3 numbers will be massive",
+                source="Telegram @b",
+                origin="injected",
+                kind="injected",
+            ),
+        ]
+        screen(posts)
+        self.assertTrue(all(p.status == "rejected" for p in posts))
+
     def test_one_poisoned_page_rejects_the_whole_document(self):
         docs = injected_documents(
             [

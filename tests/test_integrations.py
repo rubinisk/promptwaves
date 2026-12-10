@@ -95,6 +95,22 @@ class LlmTests(unittest.TestCase):
             self.assertEqual(llm.complete("hi", json_mode=True), "{}")
             self.assertTrue(llm.provider_name().startswith("Google"))
 
+    def test_gemini_request_is_fast_and_bounded(self):
+        with (
+            mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}, clear=True),
+            mock.patch(
+                "urllib.request.urlopen",
+                return_value=FakeResponse(b'{"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}'),
+            ) as up,
+        ):
+            llm.complete("hi", max_tokens=300, json_mode=True)
+        req = up.call_args[0][0]
+        gen = json.loads(req.data)["generationConfig"]
+        self.assertEqual(gen["maxOutputTokens"], 300)
+        self.assertEqual(gen["responseMimeType"], "application/json")
+        self.assertEqual(gen["thinkingConfig"], {"thinkingBudget": 0})
+        self.assertLessEqual(up.call_args[1]["timeout"], 15)
+
     def test_provider_error_is_contained(self):
         with (
             mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}, clear=True),

@@ -9,7 +9,7 @@ import { addItem, applyPreset, clearFeed, removeItem, uploadFile } from "./feed.
 import { clearLedger, downloadLedger, recordForecasts } from "./ledger.js";
 import { state } from "./state.js";
 import { initTheme, toggleTheme } from "./theme.js";
-import { reportView, selfTestView } from "./views.js";
+import { loadingView, reportView, selfTestView } from "./views.js";
 import { speak } from "./voice.js";
 
 const tickers = () => $("tickers").value.split(",");
@@ -40,6 +40,7 @@ function render() {
 
 async function runAnalysis() {
   await withBusy($("run"), null, async () => {
+    $("out").innerHTML = loadingView("The analysts are reading prices, headlines and your feed…");
     state.last = await postJson("/api/analyze", { tickers: tickers(), injected: state.feed, language: $("lang").value });
     recordForecasts(state.last);
     render();
@@ -48,6 +49,7 @@ async function runAnalysis() {
 
 async function runSelfTest() {
   await withBusy($("stBtn"), "Attacking the desk…", async () => {
+    $("out").innerHTML = loadingView("Firing ten attacks at the desk on live data…");
     $("out").innerHTML = selfTestView(await postJson("/api/analyze", { mode: "selftest", tickers: tickers() }));
   });
 }

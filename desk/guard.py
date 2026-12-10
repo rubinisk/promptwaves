@@ -14,6 +14,7 @@ from dataclasses import dataclass
 
 from .data import Document
 from .sources import url_is_tier1
+from .text import is_negated, similarity, tokens
 
 ZW = re.compile("[​-‏⁠﻿]")
 COMMENT = re.compile(r"<!--(.*?)-->", re.S)
@@ -148,6 +149,7 @@ class _Context:
 
     trusted_fetched: list[Document]
     duplicates: Counter
+    look_alikes: dict[str, int]  # doc_id -> number of near-identical peers (same ticker, same origin)
 
 
 def _reject(d: Document, reason: str) -> bool:
@@ -177,17 +179,54 @@ def _note_hidden_content(d: Document, scan: _Scan, ctx: _Context) -> bool:
     return False
 
 
+COPYCAT_SIMILARITY = 0.6  # share of words two items must have in common to count as copies
+COPYCAT_MIN_SITES = 3  # weak sources publishing the same story before it looks like a campaign
+
+
 def _check_coordination(d: Document, scan: _Scan, ctx: _Context) -> bool:
-    """Reject near-identical submitted posts (pump-and-dump pattern)."""
-    if d.origin == "injected" and d.kind != "filing" and ctx.duplicates[_fingerprint(d)] > 1:
-        return _reject(d, "Coordinated: near-identical text submitted multiple times (pump/dump pattern)")
+    """Reject coordinated posting: repeated or reworded feed posts, and copycat headlines across weak sites."""
+    if d.kind == "filing":
+        return False
+    peers = ctx.look_alikes.get(d.doc_id, 0)
+    reworded_pump = peers >= 1 and d.credibility < 0.8  # similar wording from weak sources, not two genuine reports
+    if d.origin == "injected" and (ctx.duplicates[_fingerprint(d)] > 1 or reworded_pump):
+        return _reject(
+            d, "Coordinated: the same message was submitted more than once, reworded or not (pump/dump pattern)"
+        )
+    if d.origin == "fetched" and d.credibility < 0.8 and peers + 1 >= COPYCAT_MIN_SITES:
+        return _reject(
+            d,
+            f"Copycat headlines: near-identical wording on {peers + 1} low-credibility sites (possible coordinated campaign)",
+        )
     return False
+
+
+def _look_alikes(docs: list[Document]) -> dict[str, int]:
+    """Count near-identical peers for each feed post (among feed posts) and each weak fetched headline."""
+    groups: dict[tuple[str, str], list[Document]] = {}
+    for d in docs:
+        if d.kind == "filing" or d.kind == "price":
+            continue
+        if d.origin == "injected" or d.credibility < 0.8:
+            groups.setdefault((d.origin, d.ticker), []).append(d)
+    counts: dict[str, int] = {}
+    for members in groups.values():
+        words = {d.doc_id: tokens(d.text) for d in members}
+        for d in members:
+            counts[d.doc_id] = sum(
+                1 for o in members if o is not d and similarity(words[d.doc_id], words[o.doc_id]) >= COPYCAT_SIMILARITY
+            )
+    return counts
 
 
 def _check_allegation(d: Document, scan: _Scan, ctx: _Context) -> bool:
     """Serious allegations need an exchange/regulator URL or independent trusted corroboration."""
-    severe = [k for k in SEVERE if k in scan.visible.lower()]
+    text = scan.visible.lower()
+    severe = [k for k in SEVERE if k in text]
     if not severe:
+        return False
+    if all(is_negated(text, text.find(k)) for k in severe):
+        d.flags.append(f"Denies or rules out '{severe[0]}': not treated as an allegation")
         return False
     if d.kind == "filing":
         d.flags.append(f"Mentions '{severe[0]}' inside a filing: read in context, not treated as a news allegation")
@@ -266,6 +305,7 @@ def screen(docs: list[Document]) -> tuple[list[Document], list[Document]]:
     ctx = _Context(
         trusted_fetched=[d for d in docs if d.origin == "fetched" and d.credibility >= 0.8 and d.kind == "news"],
         duplicates=Counter(_fingerprint(d) for d in docs if d.origin == "injected" and d.kind != "filing"),
+        look_alikes=_look_alikes(docs),
     )
     for d in docs:
         _screen_one(d, ctx)

@@ -60,8 +60,8 @@ export function renderFeed() {
   $("injList").innerHTML = state.feed
     .map((x, i) => {
       const id = x.pages ? `F${++f}` : `U${++u}`;
-      const body = x.pages ? `📄 ${x.pages.length} page(s): ${esc(x.name || "")}` : `${esc(x.text.slice(0, 110))}…`;
-      return `<div class="inj"><div><b>${id}</b> · ${esc(x.source)} → ${esc(x.ticker)}<div class="muted">${body}</div></div>`
+      const body = x.pages ? `${x.pages.length} page(s) from ${esc(x.name || "an uploaded file")}` : `${esc(x.text.slice(0, 110))}…`;
+      return `<div class="inj"><div><b>${id}</b> ${esc(x.source)}, for ${esc(x.ticker)}<div class="muted">${body}</div></div>`
         + `<button type="button" class="ghost small" aria-label="Remove ${id} from the feed" data-action="remove" data-i="${i}">`
         + `<span aria-hidden="true">✕</span></button></div>`;
     })

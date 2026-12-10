@@ -52,9 +52,12 @@ def complete(prompt: str, max_tokens: int = 900, timeout: int = LLM_TIMEOUT_S, j
             )
             return "".join(b.get("text", "") for b in d.get("content", []))
         model = GEMINI_MODEL
-        body: dict[str, object] = {"contents": [{"parts": [{"text": prompt}]}]}
+        generation: dict[str, object] = {"maxOutputTokens": max_tokens}
         if json_mode:
-            body["generationConfig"] = {"responseMimeType": "application/json"}
+            generation["responseMimeType"] = "application/json"
+        if model.startswith("gemini-2.5-flash"):
+            generation["thinkingConfig"] = {"thinkingBudget": 0}  # no hidden reasoning tokens: faster, cheaper
+        body: dict[str, object] = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": generation}
         d = _post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
             f"?key={os.environ['GEMINI_API_KEY']}",

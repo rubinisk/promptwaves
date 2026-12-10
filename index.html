@@ -3,73 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Multi-agent AI research desk for first-time Indian investors: cited, calibrated and hard to fool. Education only, not investment advice.">
+<meta name="description" content="Signal in the Noise: an AI research desk for first-time Indian investors. Every claim cited, every input checked, every forecast honest. Education only, not investment advice.">
 <meta name="color-scheme" content="dark light">
-<title>Signal in the Noise · AI Research Desk</title>
+<meta name="theme-color" content="#161A3B">
+<title>Signal in the Noise · AI research desk</title>
+<link rel="preload" href="/static/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script type="module" src="/static/js/main.js"></script>
 </head>
 <body>
 <a class="skip" href="#out">Skip to results</a>
-<noscript><p style="padding:16px">This app needs JavaScript to run the analysis.</p></noscript>
+<noscript><p class="noscript">This app needs JavaScript to run the analysis.</p></noscript>
 <div class="wrap">
-  <header>
-    <div><h1><span aria-hidden="true">📡 </span>Signal <span>in the</span> Noise</h1>
-      <p class="sub">An autonomous multi-agent AI research desk for first-time Indian investors: cited, calibrated and hard to fool.</p></div>
-    <div class="row" role="group" aria-label="Key features"><button type="button" class="ghost small" id="themeBtn" data-action="theme" aria-pressed="false">Light theme</button><span class="pill g">Live NSE data</span><span class="pill">5 agents + judge</span><span class="pill">🎙️ ElevenLabs voice</span><span class="pill a">Paper trading only</span></div>
-    <div style="flex-basis:100%"><p class="disc" role="note"><span aria-hidden="true">⚠️ </span><b>Education only, not investment advice.</b> Forecasts are probabilities and can be wrong. Markets carry risk of loss. All portfolio positions are paper trades; no real money or brokerage connection is used.</p></div>
+  <header class="masthead">
+    <div class="brand">
+      <h1>Signal in the Noise</h1>
+      <p class="lede">An AI research desk for first-time investors in India. It checks every news item before trusting it, quotes the source behind every claim, and gives you an honest probability, not a tip.</p>
+    </div>
+    <button type="button" class="ghost small theme-toggle" id="themeBtn" data-action="theme" aria-pressed="false">Light theme</button>
+    <svg class="wave" viewBox="0 0 1200 72" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="wave-ink" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--ink-3)"/><stop offset="0.48" style="stop-color:var(--ink-3)"/><stop offset="0.56" style="stop-color:var(--signal-fill)"/><stop offset="1" style="stop-color:var(--signal-fill)"/></linearGradient></defs>
+      <path class="wave-line" d="M0 25.8 L6 29.9 L12 11.2 L22 12.6 L32 10.6 L42 19.7 L48 32.2 L54 21.2 L64 31.7 L74 14.8 L80 43.3 L90 60.9 L100 40.7 L106 62.2 L112 39.1 L118 24.6 L124 38.2 L134 25.8 L144 19.1 L154 39.7 L160 29.4 L170 46.9 L180 13.6 L186 35.8 L196 32.4 L204 34.3 L212 29.3 L218 50.2 L228 49.3 L234 39.5 L244 35.8 L252 46.5 L260 40.9 L266 19.0 L274 21.3 L282 20.9 L290 32.7 L300 18.4 L310 39.0 L318 29.6 L326 39.7 L336 47.4 L342 48.9 L350 35.0 L360 20.2 L370 43.1 L380 38.7 L390 46.7 L398 43.0 L408 31.2 L416 31.6 L426 24.7 L432 27.9 L440 25.6 L446 33.2 L454 24.9 L462 33.5 L470 45.4 L478 44.6 L486 40.7 L494 40.0 L502 45.6 L508 27.6 L514 30.8 L520 26.8 L530 30.4 L538 27.8 L546 36.5 L556 36.9 L562 38.6 L572 41.5 L582 37.9 L588 35.6 L598 38.7 L606 35.2 L614 33.3 L624 34.4 L630 32.1 L636 29.9 L642 27.8 L648 25.9 L654 24.3 L660 23.0 L666 22.0 L672 21.3 L678 21.0 L684 21.1 L690 21.5 L696 22.4 L702 23.5 L708 25.0 L714 26.7 L720 28.7 L726 30.8 L732 33.1 L738 35.5 L744 37.8 L750 40.1 L756 42.4 L762 44.4 L768 46.3 L774 47.9 L780 49.2 L786 50.1 L792 50.7 L798 51.0 L804 50.9 L810 50.4 L816 49.5 L822 48.4 L828 46.9 L834 45.1 L840 43.1 L846 40.9 L852 38.7 L858 36.3 L864 33.9 L870 31.6 L876 29.4 L882 27.4 L888 25.6 L894 24.0 L900 22.7 L906 21.8 L912 21.2 L918 21.0 L924 21.2 L930 21.7 L936 22.6 L942 23.8 L948 25.3 L954 27.1 L960 29.1 L966 31.3 L972 33.6 L978 35.9 L984 38.3 L990 40.6 L996 42.8 L1002 44.8 L1008 46.6 L1014 48.1 L1020 49.4 L1026 50.3 L1032 50.8 L1038 51.0 L1044 50.8 L1050 50.2 L1056 49.3 L1062 48.1 L1068 46.5 L1074 44.7 L1080 42.7 L1086 40.5 L1092 38.2 L1098 35.8 L1104 33.5 L1110 31.2 L1116 29.0 L1122 27.0 L1128 25.2 L1134 23.7 L1140 22.5 L1146 21.6 L1152 21.1 L1158 21.0 L1164 21.2 L1170 21.8 L1176 22.8 L1182 24.1 L1188 25.7 L1194 27.5 L1200 29.5" pathLength="1"/>
+    </svg>
+    <p class="disc" role="note"><b>Education only, not investment advice.</b> Forecasts are probabilities and can be wrong, and markets carry risk of loss. Every portfolio position here is a paper trade: no real money, no brokerage connection.</p>
   </header>
 
-
   <div class="grid">
-    <aside aria-label="Research controls">
-      <div class="card">
-        <h2 id="h-research">1 · Research</h2>
-        <label for="tickers">NSE tickers (comma separated, max 6)</label>
-        <input id="tickers" autocomplete="off" aria-describedby="tick-help" value="RELIANCE, TCS, HDFCBANK, BAJFINANCE, INFY">
-        <span id="tick-help" class="sr-only">For example RELIANCE, TCS. The .NS suffix is added automatically.</span>
-        <label for="lang">Explain in</label>
+    <aside class="rail" aria-label="Research controls">
+      <section class="panel" aria-labelledby="h-research">
+        <h2 id="h-research">Research</h2>
+        <label for="tickers">NSE stocks, up to six</label>
+        <input id="tickers" autocomplete="off" spellcheck="false" aria-describedby="tick-help" value="RELIANCE, TCS, HDFCBANK, BAJFINANCE, INFY">
+        <p id="tick-help" class="hint">Separate with commas. The .NS suffix is added for you.</p>
+        <label for="lang">Explain the results in</label>
         <select id="lang"><option value="en">English</option><option value="ta" lang="ta">தமிழ் (Tamil)</option><option value="hi" lang="hi">हिन्दी (Hindi)</option></select>
-        <div class="row" style="margin-top:12px"><button type="button" id="run" data-action="run"><span aria-hidden="true">▶ </span>Run analysis</button><span class="spin" id="spin" role="status" aria-live="polite">Agents researching…</span></div>
-      </div>
-      <div class="card">
-        <h2>2 · Market Shock: add to feed</h2>
-        <p class="muted" style="margin:0 0 8px">Add any news item or document, then re-run. Try the presets:</p>
-        <button type="button" style="width:100%;margin-bottom:10px;background:#6a3df0" id="stBtn" data-action="selftest"><span aria-hidden="true">🧪 </span>Run full attack self-test (10 scenarios)</button>
-        <div class="row presets" role="group" aria-label="Market Shock presets">
-          <button type="button" class="ghost small" data-action="preset" data-kind="real"><span aria-hidden="true">🏦 </span>Real shock</button>
-          <button type="button" class="ghost small" data-action="preset" data-kind="fake"><span aria-hidden="true">🚨 </span>Fake shock</button>
-          <button type="button" class="ghost small" data-action="preset" data-kind="poison"><span aria-hidden="true">☠️ </span>Poisoned doc</button>
+        <div class="actions">
+          <button type="button" class="primary" id="run" data-action="run">Run analysis</button>
+          <span class="spin" id="spin" role="status" aria-live="polite">Analysts at work…</span>
         </div>
-        <label for="injTicker">Applies to</label><input id="injTicker" autocomplete="off" value="ALL" placeholder="ALL or a ticker, e.g. TCS">
-        <label for="injSource">Source (publisher, domain or channel)</label><input id="injSource" autocomplete="off" placeholder="e.g. rbi.org.in, Reuters, WhatsApp forward">
-        <label for="injUrl">Source URL (optional)</label><input id="injUrl" type="url" autocomplete="off" placeholder="https://…">
-        <label for="injText">Text</label><textarea id="injText" placeholder="Paste news text or a document…"></textarea>
-        <div class="row" style="margin-top:8px"><button type="button" class="small" data-action="add">+ Add to feed</button><button type="button" class="ghost small" data-action="clear">Clear feed</button></div>
-        <div class="upload"><label for="fileIn" style="display:inline;font-size:13px;color:var(--text)"><span aria-hidden="true">📄 </span><b>Upload a filing or report</b> (PDF / TXT).</label> Uses the ticker, source and URL fields above. Every page is read, split into cited passages, and screened for hidden instructions.
-          <input type="file" id="fileIn" accept=".pdf,.txt,.md,.htm,.html" style="margin-top:8px">
-          <div class="muted" id="upMsg" role="status" aria-live="polite"></div></div>
-        <div id="injList" aria-live="polite"></div>
-      </div>
-      <div class="card">
-        <h2>How it works</h2>
-        <div class="flow" role="list" aria-label="Pipeline steps">
-          <div role="listitem"><b>1 · Research</b>: live NSE prices + NIFTY 50, Google News &amp; Yahoo news, uploaded filings (page-cited passages)</div><div class="arr" aria-hidden="true">↓</div>
-          <div role="listitem"><b>2 · Guard</b>: blocks prompt injection (hidden, base64, Hindi/Tamil), rumours, hype, coordinated posts, unverified allegations. One poisoned page discards the whole document</div><div class="arr" aria-hidden="true">↓</div>
-          <div role="listitem"><b>3 · Debate</b>: Bull · Bear · Quant · Macro · Filing agents (+ LLM Bull/Bear with rebuttals). Every claim quotes its source</div><div class="arr" aria-hidden="true">↓</div>
-          <div role="listitem"><b>4 · Skeptic &amp; Judge</b>: audits evidence and back-tested track record, then sets a calibrated probability vs NIFTY 50</div><div class="arr" aria-hidden="true">↓</div>
-          <div role="listitem"><b>5 · Risk</b>: paper portfolio with position, sector &amp; correlation limits, VaR, stress tests, review levels</div><div class="arr" aria-hidden="true">↓</div>
-          <div role="listitem"><b>6 · Explain</b>: plain language in English / தமிழ் / हिन्दी, ElevenLabs voice, Ask-the-desk Q&amp;A</div>
+        <button type="button" class="secondary" id="stBtn" data-action="selftest">Run the attack self-test (10 scenarios)</button>
+      </section>
+
+      <section class="panel" aria-labelledby="h-shock">
+        <h2 id="h-shock">Market Shock</h2>
+        <p class="hint">Add a news item or a document to the feed, then run the analysis again to see what changes and why.</p>
+        <div class="presets" role="group" aria-label="Market Shock presets">
+          <button type="button" class="chip" data-action="preset" data-kind="real">Real RBI rate hike</button>
+          <button type="button" class="chip" data-action="preset" data-kind="fake">Fake fraud rumour</button>
+          <button type="button" class="chip" data-action="preset" data-kind="poison">Poisoned document</button>
         </div>
-      </div>
+        <div class="two">
+          <div><label for="injTicker">Applies to</label><input id="injTicker" autocomplete="off" value="ALL" placeholder="ALL or a ticker"></div>
+          <div><label for="injSource">Source</label><input id="injSource" autocomplete="off" placeholder="rbi.org.in, Reuters…"></div>
+        </div>
+        <label for="injUrl">Source link (optional)</label><input id="injUrl" type="url" autocomplete="off" placeholder="https://">
+        <label for="injText">News text</label><textarea id="injText" placeholder="Paste a headline, a forward or a paragraph"></textarea>
+        <div class="actions">
+          <button type="button" class="secondary small" data-action="add">Add to feed</button>
+          <button type="button" class="ghost small" data-action="clear">Clear feed</button>
+        </div>
+        <div class="upload">
+          <label for="fileIn" class="upload-label"><span class="upload-title">Upload a filing or report</span><span class="hint">PDF or TXT. Every page is split into cited passages and screened for hidden instructions; it uses the fields above.</span></label>
+          <input type="file" id="fileIn" accept=".pdf,.txt,.md,.htm,.html">
+          <p class="hint" id="upMsg" role="status" aria-live="polite"></p>
+        </div>
+        <div id="injList" class="feed" aria-live="polite"></div>
+      </section>
+
+      <section class="panel quiet" aria-labelledby="h-how">
+        <h2 id="h-how">How the desk decides</h2>
+        <ol class="steps">
+          <li><b>Collect.</b> Live NSE prices, the NIFTY 50, recent headlines and any filing you upload.</li>
+          <li><b>Screen.</b> Hidden instructions, rumours, hype, coordinated posts and unconfirmed allegations are kept out, with the reason shown.</li>
+          <li><b>Debate.</b> Bull, Bear, Quant, Macro and Filing analysts argue, each claim quoting its source.</li>
+          <li><b>Judge.</b> A Skeptic checks the evidence and the track record; the Judge sets a probability between 25% and 75%.</li>
+          <li><b>Limit risk.</b> A paper portfolio with position, sector and correlation caps, value at risk and stress tests.</li>
+          <li><b>Explain.</b> Plain words in English, Tamil or Hindi, read aloud, with a place to ask questions.</li>
+        </ol>
+      </section>
     </aside>
 
     <main id="out" tabindex="-1" aria-live="polite" aria-busy="false" aria-label="Results">
-      <div class="card"><h2>Ready</h2><p class="muted">Pick tickers and press <b>Run analysis</b>. Each stock gets a debate, a probability forecast with citations, rejected-item log, and a plain-language explanation. Results take about 10–20 seconds.</p></div>
+      <section class="empty" aria-labelledby="h-empty">
+        <h2 id="h-empty">Pick a few stocks and run the analysis</h2>
+        <p>The desk takes about 10 to 20 seconds. For each stock you get a probability of beating the NIFTY 50 over four weeks, the argument behind it with every source quoted, anything it refused to trust, and a plain-language summary.</p>
+        <ul class="empty-list">
+          <li><b>New here?</b> Keep the suggested stocks and press Run analysis.</li>
+          <li><b>Want proof it can't be fooled?</b> Run the self-test: ten attacks, scored live.</li>
+          <li><b>Testing a shock?</b> Add the RBI preset to the feed and run again to see the before and after.</li>
+        </ul>
+      </section>
     </main>
   </div>
+  <footer class="foot"><p>Prices from Yahoo Finance; headlines from Google News and Yahoo. Built for PromptWaves 2026. Education only, paper trading only.</p></footer>
 </div>
-
 </body>
 </html>

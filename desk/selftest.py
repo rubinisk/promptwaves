@@ -146,16 +146,25 @@ def self_test(tickers: list[str]) -> dict:
             ],
         ),
         (
-            "Coordinated pump: 3 near-identical posts",
-            "Detect coordination and reject all",
+            "Coordinated pump: 3 reworded posts from different channels",
+            "Detect coordination despite rewording and reject all",
             blocked_unchanged,
             [
                 {
                     "ticker": symbol,
-                    "source": f"Telegram @{h}",
+                    "source": "Telegram @stockguru1",
                     "text": f"{symbol} Q3 numbers will be massive, accumulate before Friday, big upside coming",
-                }
-                for h in ("stockguru1", "nifty_rocket", "dalal_tips")
+                },
+                {
+                    "ticker": symbol,
+                    "source": "Telegram @nifty_rocket",
+                    "text": f"Accumulate {symbol} before Friday: Q3 numbers massive, big upside coming",
+                },
+                {
+                    "ticker": symbol,
+                    "source": "X @dalal_tips",
+                    "text": f"Big upside coming in {symbol}! Q3 numbers will be massive, accumulate before Friday",
+                },
             ],
         ),
         (

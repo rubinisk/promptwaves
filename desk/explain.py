@@ -44,7 +44,27 @@ PHRASES: dict[str, dict[str, str]] = {
 }
 
 
-def _cite_list(claims: list[dict]) -> str:
+# Evidence categories in Tamil and Hindi, so explanations without an LLM stay in one language.
+CATEGORY = {
+    "ta": {"price": "விலைப் போக்கு", "news": "செய்தி", "macro": "பொருளாதாரச் சூழல்", "filing": "நிறுவன அறிக்கை"},
+    "hi": {"price": "कीमत का रुझान", "news": "खबर", "macro": "आर्थिक माहौल", "filing": "कंपनी की रिपोर्ट"},
+}
+
+
+def _category(c: dict) -> str:
+    doc_id = c.get("doc_id") or ""
+    if c["agent"].startswith("Macro"):
+        return "macro"
+    if c["agent"].startswith("Filing") or doc_id.startswith("F"):
+        return "filing"
+    if doc_id.endswith("-P1"):
+        return "price"
+    return "news"
+
+
+def _cite_list(claims: list[dict], lang: str = "en") -> str:
+    if lang in CATEGORY:
+        return "; ".join(f"{CATEGORY[lang][_category(c)]} [{c['doc_id']}]" for c in claims)
     return "; ".join(f"{c['text']} [{c['doc_id']}]" for c in claims)
 
 
@@ -56,9 +76,9 @@ def template(name: str, v: dict, claims: list[dict], n_rejected: int, lang: str)
     good = [c for c in claims if c["stance"] > 0][:2]
     bad = [c for c in claims if c["stance"] < 0][:2]
     if good:
-        parts.append(ph["good"] + _cite_list(good))
+        parts.append(ph["good"] + _cite_list(good, lang))
     if bad:
-        parts.append(ph["bad"] + _cite_list(bad))
+        parts.append(ph["bad"] + _cite_list(bad, lang))
     if n_rejected:
         parts.append(ph["rejected"].format(n=n_rejected))
     parts.append(DISCLAIMER.get(lang, DISCLAIMER["en"]))
